@@ -2,6 +2,39 @@
 const grid = document.getElementById('container-grid')
 const connectionStatus = document.getElementById('connection-status')
 
+// Converte um valor com unidade do Docker (MiB, GiB...) para megabytes (MB).
+// 1 MiB = 1.048576 MB, porque MiB usa 1024 e MB usa 1000.
+function converteParaMb(valor, unidade) {
+    const fatores = {
+        B: 1,
+        KiB: 1024,
+        MiB: 1024 ** 2,
+        GiB: 1024 ** 3,
+        TiB: 1024 ** 4,
+        kB: 1000,
+        MB: 1000 ** 2,
+        GB: 1000 ** 3,
+        TB: 1000 ** 4
+    }
+    const fator = fatores[unidade]
+    if (!fator) return null
+    return (valor * fator) / 1000000
+}
+
+// Formata um valor só: mostra em MB e, ao passar de 1000 MB, troca para GB.
+function formataValor(texto) {
+    const encontrado = String(texto).trim().match(/^([\d.,]+)\s*([a-zA-Z]+)$/)
+    if (!encontrado) return texto
+    const mb = converteParaMb(parseFloat(encontrado[1].replace(',', '.')), encontrado[2])
+    if (mb === null) return texto
+    return mb >= 1000 ? `${(mb / 1000).toFixed(2)} GB` : `${mb.toFixed(1)} MB`
+}
+
+// Formata o texto inteiro da memória, que vem como "206.6MiB / 3.6GiB".
+function formataMemoria(mem) {
+    return String(mem).split('/').map(parte => formataValor(parte)).join(' / ')
+}
+
 function exibeEstado(mensagem, icone = 'fa-circle-exclamation') {
     grid.innerHTML = ''
     const estado = document.createElement('div')
@@ -43,7 +76,7 @@ function criaCard(docker) {
     memoria.className = 'info'
     memoria.append('Memória (uso / limite)')
     const memoriaValor = document.createElement('span')
-    memoriaValor.textContent = docker.mem || '—'
+    memoriaValor.textContent = docker.mem ? formataMemoria(docker.mem) : '—'
     memoria.appendChild(memoriaValor)
 
     card.append(cabecalho, cpu, memoria)
