@@ -108,3 +108,23 @@ async function buscaDados() {
 
 buscaDados()
 setInterval(buscaDados, 2000)
+
+;(function () {
+    var hoje = new Date()
+    var ano = document.getElementById('ano-atual')
+    if (ano) ano.textContent = hoje.getFullYear()
+    var data = document.querySelector('.date-atualizacao')
+    if (data) {
+        data.textContent = hoje.toLocaleDateString('pt-BR', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        })
+    }
+    var logo = document.querySelector('footer .footer-brand-heading > img')
+    if (logo) {
+        function esconderLogo() { logo.style.visibility = 'hidden' }
+        logo.addEventListener('error', esconderLogo)
+        if (logo.complete && logo.naturalWidth === 0) esconderLogo()
+    }
+})()
