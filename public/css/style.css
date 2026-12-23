@@ -140,6 +140,36 @@ h1 {
   font-size: 1.05rem;
 }
 
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 2.5rem;
+}
+
+.total-card {
+  min-width: 0;
+  padding: 1.2rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: linear-gradient(145deg, rgba(20, 31, 48, .96), rgba(13, 21, 34, .96));
+}
+
+.total-label {
+  display: block;
+  margin-bottom: .55rem;
+  color: var(--muted);
+  font-size: .83rem;
+}
+
+.total-value {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font: 600 clamp(1.35rem, 3vw, 1.8rem)/1.2 'Space Grotesk', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
 .overview {
   display: flex;
   align-items: center;
@@ -391,6 +421,12 @@ footer a:hover {
   }
 
   .intro {
+    margin-bottom: 2rem;
+  }
+
+  .totals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
     margin-bottom: 2rem;
   }
 

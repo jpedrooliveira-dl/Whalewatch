@@ -1,6 +1,8 @@
 
 const grid = document.getElementById('container-grid')
 const connectionStatus = document.getElementById('connection-status')
+const totalMemory = document.getElementById('total-memory')
+const totalCpu = document.getElementById('total-cpu')
 
 // Converte um valor com unidade do Docker (MiB, GiB...) para megabytes (MB).
 // 1 MiB = 1.048576 MB, porque MiB usa 1024 e MB usa 1000.
@@ -33,6 +35,27 @@ function formataValor(texto) {
 // Formata o texto inteiro da memória, que vem como "206.6MiB / 3.6GiB".
 function formataMemoria(mem) {
     return String(mem).split('/').map(parte => formataValor(parte)).join(' / ')
+}
+
+function memoriaEmMb(mem) {
+    const uso = String(mem || '').split('/')[0].trim()
+    const encontrado = uso.match(/^([\d.,]+)\s*([a-zA-Z]+)$/)
+    if (!encontrado) return null
+    return converteParaMb(parseFloat(encontrado[1].replace(',', '.')), encontrado[2])
+}
+
+function atualizaTotais(containeres) {
+    const memoriaMb = containeres.reduce((total, docker) => {
+        const memoria = memoriaEmMb(docker.mem)
+        return memoria === null ? total : total + memoria
+    }, 0)
+    const cpuPercentual = containeres.reduce((total, docker) => {
+        const cpu = String(docker.cpu || '').match(/[\d.,]+/)
+        return cpu ? total + parseFloat(cpu[0].replace(',', '.')) : total
+    }, 0)
+
+    totalMemory.textContent = memoriaMb >= 1000 ? `${(memoriaMb / 1000).toFixed(2)} GB` : `${memoriaMb.toFixed(1)} MB`
+    totalCpu.textContent = `${cpuPercentual.toFixed(2)}%`
 }
 
 function exibeEstado(mensagem, icone = 'fa-circle-exclamation') {
@@ -91,6 +114,7 @@ async function buscaDados() {
         if (!Array.isArray(containeres)) throw new Error('Resposta do servidor inválida')
 
         connectionStatus.textContent = 'Atualizado em tempo real'
+        atualizaTotais(containeres)
         if (containeres.length === 0) {
             exibeEstado('Nenhum contêiner em execução no momento.')
             return
