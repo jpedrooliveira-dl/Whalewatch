@@ -39,6 +39,11 @@
           <h2 class="section-title" id="containers-title">Contêineres</h2>
           <span class="live" id="connection-status" role="status">Conectando ao servidor…</span>
         </div>
+        <div class="sort-controls" role="group" aria-label="Ordenar contêineres">
+          <span class="sort-label">Ordenar por:</span>
+          <button class="sort-button" type="button" data-sort="cpu" aria-pressed="false">CPU <span class="sort-arrow" aria-hidden="true"></span></button>
+          <button class="sort-button" type="button" data-sort="memory" aria-pressed="false">Memória <span class="sort-arrow" aria-hidden="true"></span></button>
+        </div>
         <div id="container-grid" class="grid" aria-live="polite">
           <div class="empty-state"><i class="fa-brands fa-docker" aria-hidden="true"></i>Carregando dados dos contêineres…</div>
         </div>
@@ -47,7 +52,7 @@
     <footer>
       <div class="footer-column footer-brand">
         <div class="footer-brand-heading">
-          <img src="img/LOGO.png" alt="Logo">
+          <img src="/public/img/gertekne-6-traco-unico-escuro.png" alt="Logo">
           <span>Whalewatch</span>
         </div>
         <p>&copy; <span id="ano-atual"></span> - João Pedro. Desenvolvido com dedicação e ☕</p>

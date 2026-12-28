@@ -3,6 +3,9 @@ const grid = document.getElementById('container-grid')
 const connectionStatus = document.getElementById('connection-status')
 const totalMemory = document.getElementById('total-memory')
 const totalCpu = document.getElementById('total-cpu')
+const sortButtons = document.querySelectorAll('.sort-button')
+let ordenacao = { coluna: null, direcao: 'desc' }
+let containeresAtuais = null
 
 // Converte um valor com unidade do Docker (MiB, GiB...) para megabytes (MB).
 // 1 MiB = 1.048576 MB, porque MiB usa 1024 e MB usa 1000.
@@ -43,6 +46,67 @@ function memoriaEmMb(mem) {
     if (!encontrado) return null
     return converteParaMb(parseFloat(encontrado[1].replace(',', '.')), encontrado[2])
 }
+
+function cpuEmPercentual(cpu) {
+    const encontrado = String(cpu || '').match(/[\d.,]+/)
+    return encontrado ? parseFloat(encontrado[0].replace(',', '.')) : null
+}
+
+function ordenaContaineres(containeres) {
+    if (!ordenacao.coluna) return containeres
+
+    const valorDe = ordenacao.coluna === 'cpu'
+        ? docker => cpuEmPercentual(docker.cpu)
+        : docker => memoriaEmMb(docker.mem)
+
+    return [...containeres].sort((a, b) => {
+        const valorA = valorDe(a)
+        const valorB = valorDe(b)
+        if (valorA === null) return valorB === null ? 0 : 1
+        if (valorB === null) return -1
+        return ordenacao.direcao === 'desc' ? valorB - valorA : valorA - valorB
+    })
+}
+
+function atualizaBotoesOrdenacao() {
+    sortButtons.forEach(botao => {
+        const ativo = botao.dataset.sort === ordenacao.coluna
+        const seta = botao.querySelector('.sort-arrow')
+        botao.setAttribute('aria-pressed', String(ativo))
+        seta.textContent = ativo ? (ordenacao.direcao === 'desc' ? '▼' : '▲') : ''
+        if (ativo) {
+            const criterio = botao.dataset.sort === 'cpu' ? 'CPU' : 'Memória'
+            const sentido = ordenacao.direcao === 'desc' ? 'maior para o menor' : 'menor para o maior'
+            botao.setAttribute('aria-label', `${criterio}, do ${sentido}`)
+        } else {
+            botao.removeAttribute('aria-label')
+        }
+    })
+}
+
+function renderizaContaineres(containeres) {
+    if (containeres.length === 0) {
+        exibeEstado('Nenhum contêiner em execução no momento.')
+        return
+    }
+
+    const fragmento = document.createDocumentFragment()
+    ordenaContaineres(containeres).forEach(docker => fragmento.appendChild(criaCard(docker)))
+    grid.replaceChildren(fragmento)
+}
+
+sortButtons.forEach(botao => {
+    botao.addEventListener('click', () => {
+        if (ordenacao.coluna === botao.dataset.sort) {
+            ordenacao.direcao = ordenacao.direcao === 'desc' ? 'asc' : 'desc'
+        } else {
+            ordenacao.coluna = botao.dataset.sort
+            ordenacao.direcao = 'desc'
+        }
+        atualizaBotoesOrdenacao()
+        if (containeresAtuais !== null) renderizaContaineres(containeresAtuais)
+    })
+})
 
 function atualizaTotais(containeres) {
     const memoriaMb = containeres.reduce((total, docker) => {
@@ -114,15 +178,9 @@ async function buscaDados() {
         if (!Array.isArray(containeres)) throw new Error('Resposta do servidor inválida')
 
         connectionStatus.textContent = 'Atualizado em tempo real'
+        containeresAtuais = containeres
         atualizaTotais(containeres)
-        if (containeres.length === 0) {
-            exibeEstado('Nenhum contêiner em execução no momento.')
-            return
-        }
-
-        const fragmento = document.createDocumentFragment()
-        containeres.forEach(docker => fragmento.appendChild(criaCard(docker)))
-        grid.replaceChildren(fragmento)
+        renderizaContaineres(containeres)
     } catch (erro) {
         console.error('Erro ao buscar dados do servidor:', erro)
         connectionStatus.textContent = 'Servidor indisponível'

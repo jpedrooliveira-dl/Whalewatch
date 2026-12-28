@@ -183,6 +183,39 @@ h1 {
   font: 600 1rem 'Space Grotesk', sans-serif;
 }
 
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .4rem .55rem;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort-button:hover,
+.sort-button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--panel-raised);
+}
+
+.sort-arrow {
+  min-width: .65em;
+  font-size: .7rem;
+}
+
 .live {
   display: inline-flex;
   align-items: center;
